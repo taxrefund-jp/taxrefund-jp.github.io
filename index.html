@@ -6627,5 +6627,391 @@ setInterval(syncExactAirportCashInfo, 300);
 }
 </style>
 
+<!-- ▼ ② 為替レート出典表示 ＋ 公的出典フッター（改行・余白最適化版） ▼ -->
+<footer id="trustFooter" style="padding:14px 14px 92px;text-align:center;font-size:11px;color:#64748b;line-height:1.65;border-top:1px solid rgba(148,163,184,0.28);margin-top:8px">
+  <div id="tf_line1" style="font-weight:800;color:#475569"></div>
+  <div id="tf_line2" style="margin-top:3px"></div>
+  <div id="tf_line3" style="margin-top:6px;font-weight:800;color:#334155"></div>
+  <div style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap">
+    <button type="button" id="tf_btn_terms" onclick="openTrustPolicy('terms')" style="background:none;border:none;color:#2563eb;font-size:11.5px;font-weight:800;text-decoration:underline;cursor:pointer;padding:2px 4px">Terms &amp; Disclaimer</button>
+    <span style="color:#cbd5e1">|</span>
+    <button type="button" id="tf_btn_priv" onclick="openTrustPolicy('privacy')" style="background:none;border:none;color:#2563eb;font-size:11.5px;font-weight:800;text-decoration:underline;cursor:pointer;padding:2px 4px">Privacy Policy</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var RATE_SRC_LANG = {
+    en: "FX Source: ExchangeRate-API (Auto-updated)",
+    zh: "汇率来源：ExchangeRate-API（实时自动更新）",
+    tw: "匯率來源：ExchangeRate-API（即時自動更新）",
+    ko: "환율 출처: ExchangeRate-API (실시간 자동 업데이트)",
+    th: "แหล่งข้อมูลอัตราแลกเปลี่ยน: ExchangeRate-API (อัปเดตอัตโนมัติ)",
+    vi: "Nguồn tỷ giá: ExchangeRate-API (Tự động cập nhật)",
+    fr: "Source taux : ExchangeRate-API (Mise à jour auto)",
+    de: "Wechselkursquelle: ExchangeRate-API (Automatisch)",
+    es: "Fuente de cambio: ExchangeRate-API (Actualización auto)",
+    id: "Sumber Kurs: ExchangeRate-API (Pembaruan otomatis)",
+    ms: "Sumber Kadar: ExchangeRate-API (Kemas kini automatik)",
+    tl: "Pinagmulan ng Palitan: ExchangeRate-API (Auto-updated)",
+    hi: "विनिमय दर स्रोत: ExchangeRate-API (स्वतः अपडेट)",
+    ar: "مصدر سعر الصرف: ExchangeRate-API (تحديث تلقائي)",
+    it: "Fonte tasso: ExchangeRate-API (Aggiornamento auto)",
+    nl: "Wisselkoersbron: ExchangeRate-API (Automatisch bijgewerkt)",
+    pt: "Fonte do câmbio: ExchangeRate-API (Atualização automática)"
+  };
+
+  var TF_DATA = {
+    en: [
+      "Edited for inbound travelers based on official materials\nby Japan Tourism Agency, NTA & Japan Customs.",
+      "Calculated amounts are approximate estimates.\nActual fees, rates & rules follow each store and Customs.",
+      "Sources: Japan Tourism Agency · NTA · Japan Customs\nLast Updated: Dec 2026",
+      "Terms & Disclaimer",
+      "Privacy Policy"
+    ],
+    zh: [
+      "作为面向访日旅客的免税信息工具，\n依据日本观光厅、国税厅与日本海关官方资料整理。",
+      "以上计算结果为估算值，\n实际手续费、汇率及政策请以店铺及出境海关规定为准。",
+      "资料来源：日本观光厅 · 日本国税厅 · 日本海关\n最后更新：2026年12月",
+      "免责声明与使用条款",
+      "隐私政策"
+    ],
+    tw: [
+      "作為面向訪日旅客的免稅資訊工具，\n依據日本觀光廳、國稅廳與日本海關官方資料整理。",
+      "以上計算結果為估算值，\n實際手續費、匯率及政策請以店鋪及出境海關規定為準。",
+      "資料來源：日本觀光廳 · 日本國稅廳 · 日本海關\n最後更新：2026年12月",
+      "免責聲明與使用條款",
+      "隱私權政策"
+    ],
+    ko: [
+      "방일 여행객을 위한 면세 정보 도구로,\n일본 관광청·국세청·세관의 공식 자료를 바탕으로 제작되었습니다.",
+      "계산 결과는 추정치이며,\n실제 수수료·환율 및 규정은 매장 및 출국 세관 기준을 따릅니다.",
+      "자료 출처: 일본 관광청 · 일본 국세청 · 일본 세관\n최종 업데이트: 2026년 12월",
+      "이용약관 및 면책조항",
+      "개인정보 처리방침"
+    ],
+    th: [
+      "จัดทำขึ้นสำหรับนักท่องเที่ยวที่มาญี่ปุ่น\nโดยอ้างอิงเอกสารทางการจาก JTA, NTA และกรมศุลกากรญี่ปุ่น",
+      "ผลการคำนวณเป็นเพียงการประมาณการ\nค่าธรรมเนียมและเงื่อนไขจริงขึ้นอยู่กับร้านค้าและศุลกากร",
+      "แหล่งข้อมูล: Japan Tourism Agency · NTA · Japan Customs\nอัปเดตล่าสุด: ธ.ค. 2026",
+      "ข้อกำหนดและข้อจำกัดความรับผิดชอบ",
+      "นโยบายความเป็นส่วนตัว"
+    ],
+    vi: [
+      "Được biên soạn cho du khách đến Nhật Bản\ndựa trên tài liệu chính thức của JTA, NTA và Hải quan Nhật Bản.",
+      "Kết quả tính toán chỉ mang tính ước tính.\nPhí thực tế và quy định áp dụng theo cửa hàng và Hải quan.",
+      "Nguồn: Japan Tourism Agency · NTA · Japan Customs\nCập nhật lần cuối: Tháng 12/2026",
+      "Điều khoản & Miễn trừ trách nhiệm",
+      "Chính sách bảo mật"
+    ]
+  };
+
+  var POLICY_CONTENT = {
+    terms: {
+      en: {
+        title: "⚖️ Terms of Use & Disclaimer",
+        body: "1. Purpose: This tool provides reference estimates and procedural guides for Japan's Tax-Free shopping system (including Nov 2026 refund rules).\n\n2. Accuracy of Estimates: Tax-free agency administration fees (e.g., Global Blue, J-TaxRefund, PIE VAT), payout conversion fees, and foreign exchange rates vary by operator, payment card issuer, and processing date. Final refund amounts are determined solely by the tax-free operator and financial institutions.\n\n3. Official Regulations: Tax-free eligibility and airport Customs procedures are governed by Japanese tax and customs laws. Always follow instructions from store staff and Japan Customs officers."
+      },
+      zh: {
+        title: "⚖️ 使用条款与免责声明",
+        body: "1. 服务性质：本工具旨在为访日旅客提供日本免税购物退税金额的参考估算及机场办理流程指南（含2026年11月新政说明）。\n\n2. 估算误差说明：各退税机构（Global Blue、J-TaxRefund、PIE VAT 等）的管理手续费、收款渠道转换费及结算汇率会因机构政策、发卡行及办理当日行情而有所不同。实际到账金额以退税机构及支付平台最终结算为准。\n\n3. 官方规定为准：免税资格判定及出境海关核验均以日本国税厅、观光厅及日本海关的最新法规为准，请配合现场工作人员及海关官员指示办理。"
+      },
+      tw: {
+        title: "⚖️ 使用條款與免責聲明",
+        body: "1. 服務性質：本工具旨在為訪日旅客提供日本免稅購物退稅金額的參考試算及機場辦理流程指南（含2026年11月新制說明）。\n\n2. 試算誤差說明：各退稅機構（Global Blue、J-TaxRefund、PIE VAT 等）的行政手續費、收款管道轉換費及結算匯率會因機構政策、發卡行及辦理當日行情而有所不同。實際入帳金額以退稅機構及支付平台最終結算為準。\n\n3. 官方規定為準：免稅資格判定及出境海關核驗均以日本國稅廳、觀光廳及日本海關的最新法規為準。"
+      },
+      ko: {
+        title: "⚖️ 이용약관 및 면책조항",
+        body: "1. 목적: 본 도구는 방일 여행객을 위해 일본 면세 쇼핑 환급액의 참고용 추정치와 공항 수속 안내(2026년 11월 신제도 반영)를 제공합니다.\n\n2. 추정치 안내: 면세 대행사(Global Blue, J-TaxRefund, PIE VAT 등)의 수수료, 결제사 환전 수수료 및 적용 환율은 수속 당일 기준에 따라 달라질 수 있으며, 최종 환급액은 대행사 및 카드사 정산 금액을 따릅니다.\n\n3. 공식 규정 우선: 면세 대상 여부 및 세관 확인 절차는 일본 국세청·관광청·세관의 공식 규정을 따릅니다."
+      }
+    },
+    privacy: {
+      en: {
+        title: "🔒 Privacy Policy",
+        body: "1. Local Data Storage: Saved tax-free calculation lists, checklists, and currency preferences are stored strictly inside your own browser (localStorage / sessionStorage). We do NOT collect, transmit, or store your shopping records or personal data on any external server.\n\n2. External APIs: This app fetches public currency exchange rates from ExchangeRate-API. No personally identifiable information is sent during rate updates.\n\n3. No Account Required: You can use all features anonymously without registration or passport input."
+      },
+      zh: {
+        title: "🔒 隐私保护政策",
+        body: "1. 本地数据存储：您在计算器中保存的免税清单、机场检查清单勾选状态及货币偏好，均仅保存在您手机浏览器的本地存储（localStorage / sessionStorage）中。本站不会向任何外部服务器收集、上传或保存您的购物记录或个人隐私数据。\n\n2. 第三方汇率接口：本应用仅通过 ExchangeRate-API 获取公开实时汇率，请求过程中不会发送任何个人身份信息。\n\n3. 无需注册：无需注册账号或输入护照信息即可免费使用全部功能。"
+      },
+      tw: {
+        title: "🔒 隱私權保護政策",
+        body: "1. 本地資料儲存：您在計算機中儲存的退稅清單、機場檢查清單勾選狀態及幣別偏好，均僅儲存在您手機瀏覽器的本地儲存空間（localStorage / sessionStorage）中。本站不會向外部伺服器收集或上傳您的購物紀錄或個人資料。\n\n2. 第三方匯率介面：本應用僅透過 ExchangeRate-API 取得公開即時匯率，過程不會傳送任何個人識別資訊。\n\n3. 無需註冊：無需註冊帳號或輸入護照號碼即可免費使用全部功能。"
+      },
+      ko: {
+        title: "🔒 개인정보 처리방침",
+        body: "1. 로컬 데이터 저장: 저장된 면세 목록, 공항 체크리스트 상태 및 통화 설정은 사용자 기기의 브라우저 내부(localStorage / sessionStorage)에만 저장됩니다. 외부 서버로 쇼핑 내역이나 개인정보를 전송·수집하지 않습니다.\n\n2. 외부 환율 API: 실시간 환율 조회를 위해 ExchangeRate-API의 공개 데이터만 호출하며, 개인 식별 정보는 전송되지 않습니다.\n\n3. 회원가입 불필요: 별도의 가입이나 여권번호 입력 없이 모든 기능을 무료로 이용할 수 있습니다."
+      }
+    }
+  };
+
+  window.openTrustPolicy = function(type){
+    var old = document.getElementById("trustPolicyModal");
+    if (old) old.remove();
+    var l = (typeof getLang === "function") ? getLang() : "en";
+    var pack = POLICY_CONTENT[type] || POLICY_CONTENT.terms;
+    var item = pack[l] || pack.en;
+    var closeLbl = (l === "zh") ? "关闭" : (l === "tw" ? "關閉" : (l === "ko" ? "닫기" : "Close"));
+
+    var ov = document.createElement("div");
+    ov.id = "trustPolicyModal";
+    ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px";
+    ov.onclick = function(e){ if (e.target === ov) ov.remove(); };
+
+    var box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:18px;padding:20px;width:100%;max-width:360px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 40px rgba(0,0,0,0.25);border:1.5px solid #e2e8f0";
+
+    var hd = document.createElement("div");
+    hd.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1.5px solid #f1f5f9;margin-bottom:12px";
+    var tt = document.createElement("span");
+    tt.style.cssText = "font-size:15px;font-weight:900;color:#0f172a";
+    tt.textContent = item.title;
+    var xBtn = document.createElement("button");
+    xBtn.type = "button";
+    xBtn.textContent = "×";
+    xBtn.style.cssText = "background:#f1f5f9;border:none;border-radius:50%;width:28px;height:28px;font-size:16px;font-weight:800;color:#475569;cursor:pointer";
+    xBtn.onclick = function(){ ov.remove(); };
+    hd.appendChild(tt);
+    hd.appendChild(xBtn);
+
+    var bd = document.createElement("div");
+    bd.style.cssText = "overflow-y:auto;font-size:12.5px;color:#334155;line-height:1.65;white-space:pre-line;margin-bottom:14px;padding-right:4px";
+    bd.textContent = item.body;
+
+    var okBtn = document.createElement("button");
+    okBtn.type = "button";
+    okBtn.textContent = closeLbl;
+    okBtn.style.cssText = "width:100%;padding:11px;background:#0f172a;color:#fde68a;border:none;border-radius:12px;font-size:13.5px;font-weight:900;cursor:pointer";
+    okBtn.onclick = function(){ ov.remove(); };
+
+    box.appendChild(hd);
+    box.appendChild(bd);
+    box.appendChild(okBtn);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+  };
+
+  function syncTrustAndRateSource(){
+    var l = (typeof getLang === "function") ? getLang() : "en";
+
+    // 1. フッターを .app-shell 内の末尾へ自動移動して横幅と余白を統一
+    var shell = document.querySelector(".app-shell");
+var ft = document.getElementById("trustFooter");
+var nav = document.getElementById("bottomNav");
+if (shell && ft && ft.parentNode !== shell) {
+shell.style.paddingBottom = "0px";
+if (nav && nav.parentNode === shell) shell.insertBefore(ft, nav);
+else shell.appendChild(ft);
+}
+// 2. 為替レートバー直下に出典表示を追加
+var rateBar = document.querySelector(".rate-bar");
+if (rateBar && rateBar.parentNode) {
+var srcBar = document.getElementById("rateSourceStrip");
+if (!srcBar) {
+srcBar = document.createElement("div");
+srcBar.id = "rateSourceStrip";
+srcBar.style.cssText = "margin-top:5px;font-size:10.5px;font-weight:700;color:#64748b;display:flex;justify-content:space-between;align-items:center";
+rateBar.parentNode.insertBefore(srcBar, rateBar.nextSibling);
+}
+var now = new Date();
+var stamp = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0");
+var wantRateTxt = (RATE_SRC_LANG[l] || RATE_SRC_LANG.en) + " · " + stamp;
+if (srcBar.textContent !== wantRateTxt) {
+srcBar.textContent = wantRateTxt;
+}
+}
+// 3. フッター文言の同期（\n による綺麗な改行を反映）
+var d = TF_DATA[l] || TF_DATA.en;
+var e1 = document.getElementById("tf_line1");
+var e2 = document.getElementById("tf_line2");
+var e3 = document.getElementById("tf_line3");
+var b1 = document.getElementById("tf_btn_terms");
+var b2 = document.getElementById("tf_btn_priv");
+[e1, e2, e3].forEach(function(el){ if (el) el.style.whiteSpace = "pre-line"; });
+if (e1 && e1.textContent !== d[0]) e1.textContent = d[0];
+if (e2 && e2.textContent !== d[1]) e2.textContent = d[1];
+if (e3 && e3.textContent !== d[2]) e3.textContent = d[2];
+if (b1 && b1.textContent !== d[3]) b1.textContent = d[3];
+if (b2 && b2.textContent !== d[4]) b2.textContent = d[4];
+// 4. 通貨選択画面表示中はフッターを非表示
+var ob = document.getElementById("obView");
+if (ob && ft) {
+ft.style.display = ob.classList.contains("hidden") ? "block" : "none";
+}
+}
+setInterval(syncTrustAndRateSource, 400);
+syncTrustAndRateSource();
+})();
+</script>
+
+<!-- ▼ ワンタップ明細コピーボタン ＋ 注意事項(Notice)多言語翻訳パッチ ▼ -->
+<script>
+(function(){
+  var COPY_BTN_LANG = {
+    en: "📋 Copy Result", zh: "📋 复制明细", tw: "📋 複製明細", ko: "📋 결과 복사",
+    th: "📋 คัดลอกผลลัพธ์", vi: "📋 Sao chép", fr: "📋 Copier", de: "📋 Kopieren",
+    es: "📋 Copiar", id: "📋 Salin Hasil", ms: "📋 Salin", tl: "📋 Kopyahin",
+    hi: "📋 कॉपी करें", ar: "📋 نسخ النتيجة", it: "📋 Copia", nl: "📋 Kopiëren", pt: "📋 Copiar"
+  };
+
+  var COPIED_MSG_LANG = {
+    en: "✅ Copied!", zh: "✅ 已复制！", tw: "✅ 已複製！", ko: "✅ 복사 완료!",
+    th: "✅ คัดลอกแล้ว!", vi: "✅ Đã chép!", fr: "✅ Copié !", de: "✅ Kopiert!",
+    es: "✅ ¡Copiado!", id: "✅ Tersalin!", ms: "✅ Disalin!", tl: "✅ Nakopya!",
+    hi: "✅ कॉपी हो गया!", ar: "✅ تم النسخ!", it: "✅ Copiato!", nl: "✅ Gekopieerd!", pt: "✅ Copiado!"
+  };
+
+  var NOTICE_TRANS = {
+    ar: [
+‎      "جميع النتائج هي تقديرات تقريبية وليست مبالغ دقيقة.",
+‎      "يرجى استخدام هذه الأرقام لأغراض مرجعية فقط.",
+‎      "قد يختلف مبلغ الاسترداد الفعلي بناءً على رسوم شركة الإعفاء الضريبي وأسعار الصرف ورسوم التحويل في يوم المعالجة."
+    ],
+    de: [
+      "Alle Ergebnisse sind ungefähre Schätzwerte und keine exakten Beträge.",
+      "Bitte verwenden Sie diese Zahlen nur als Richtwerte.",
+      "Die tatsächliche Rückerstattung kann je nach Gebühren des Tax-Free-Anbieters, Wechselkursen und Umrechnungsgebühren am Tag der Bearbeitung variieren."
+    ],
+    es: [
+      "Todos los resultados son estimaciones aproximadas, no importes exactos.",
+      "Utilice estas cifras únicamente como referencia.",
+      "El reembolso real puede variar según las tarifas del operador Tax-Free, los tipos de cambio y los cargos de conversión del día."
+    ],
+    it: [
+      "Tutti i risultati sono stime approssimative, non importi esatti.",
+      "Si prega di utilizzare queste cifre solo a scopo di riferimento.",
+      "Il rimborso effettivo può variare in base alle commissioni dell'operatore Tax-Free, ai tassi di cambio e ai costi di conversione del giorno."
+    ],
+    nl: [
+      "Alle resultaten zijn schattingen bij benadering, geen exacte bedragen.",
+      "Gebruik deze cijfers uitsluitend ter referentie.",
+      "De werkelijke terugbetaling kan variëren op basis van de kosten van de tax-free-aanbieder, wisselkoersen en omrekeningskosten op de dag van verwerking."
+    ],
+    pt: [
+      "Todos os resultados são estimativas aproximadas, não valores exatos.",
+      "Use estes valores apenas para fins de referência.",
+      "O reembolso real pode variar com base nas taxas da operadora Tax-Free, taxas de câmbio e encargos de conversão no dia do processamento."
+    ],
+    id: [
+      "Semua hasil merupakan perkiraan sementara, bukan jumlah pasti.",
+      "Harap gunakan angka ini hanya sebagai referensi.",
+      "Pengembalian aktual dapat berbeda tergantung biaya operator tax-free, nilai tukar, dan biaya konversi pada hari pemrosesan."
+    ],
+    ms: [
+      "Semua keputusan adalah anggaran kasar, bukan jumlah tepat.",
+      "Sila gunakan angka ini untuk tujuan rujukan sahaja.",
+      "Bayaran balik sebenar mungkin berbeza berdasarkan caj pengendali bebas cukai, kadar pertukaran dan caj penukaran pada hari pemprosesan."
+    ],
+    tl: [
+      "Ang lahat ng resulta ay tinatayang halaga lamang at hindi eksakto.",
+      "Mangyaring gamitin ang mga numerong ito bilang gabay lamang.",
+      "Maaaring mag-iba ang aktwal na refund batay sa singil ng tax-free operator, palitan ng pera, at bayad sa conversion sa araw ng pagproseso."
+    ],
+    hi: [
+      "सभी परिणाम अनुमानित हैं, सटीक राशि नहीं।",
+      "कृपया इन आंकड़ों का उपयोग केवल संदर्भ के लिए करें।",
+      "वास्तविक रिफंड टैक्स-फ्री ऑपरेटर के शुल्क, विनिमय दरों और प्रसंस्करण के दिन के रूपांतरण शुल्क के आधार पर भिन्न हो सकता है।"
+    ]
+  };
+
+    window.copyCurrentEstimate = function(){
+    var l = (typeof getLang === "function") ? getLang() : "en";
+    var inc = document.getElementById("inclIn") ? document.getElementById("inclIn").value : "";
+    if (!inc || inc === "0") {
+      var s = (typeof SAVED_LANG !== "undefined" && (SAVED_LANG[l] || SAVED_LANG.en)) || {};
+      alert(s.emptyAlert || "Please enter an amount first.");
+      return;
+    }
+
+    var isPro = (window.calcTopMode === "buyer");
+    var lines = [];
+    if (isPro) {
+      lines.push("💼 日本买手代购利润测算");
+      lines.push("");
+      lines.push("💳 含税价格: " + (document.getElementById("v_incl").textContent || ""));
+      lines.push("↩️ 预计退税: " + (document.getElementById("v_final").textContent || ""));
+      lines.push("🎁 返点比例: " + (document.getElementById("byRebIn").value || "0") + "%");
+      lines.push("");
+      lines.push("🏷️ 最终采购成本: " + (document.getElementById("by_cost_curr").textContent || ""));
+      lines.push("💰 预计售价: " + (document.getElementById("bySellIn").value || "0") + " CNY");
+      lines.push("📈 预计净利润: " + (document.getElementById("by_prof_curr").textContent || ""));
+    } else {
+      var sObj = (typeof SAVED_LANG !== "undefined" && (SAVED_LANG[l] || SAVED_LANG.en)) || {};
+      var stMap = { global_blue: "Global Blue", digital: "J-TaxRefund", pie: "PIE VAT", other: "Other Agency" };
+      var stName = stMap[window.currentStoreType] || "Tax-Free";
+      lines.push(sObj.shareTitle || "🇯🇵 Japan Tax-Free Estimate");
+      lines.push("");
+      lines.push("🏢 " + stName);
+      lines.push("💳 " + (document.getElementById("t_bef").textContent || "Paid") + ": " + (document.getElementById("v_bef").textContent.replace("− ", "") || ""));
+      lines.push("📉 " + (document.getElementById("t_tfee_cmp").textContent || "Fees") + ": " + (document.getElementById("v_tfee_cmp").textContent || ""));
+      lines.push("");
+      lines.push("💰 " + (document.getElementById("t_final").textContent || "Refund") + ": " + (document.getElementById("v_final").textContent || ""));
+      lines.push("💱 " + (document.getElementById("v_finalC").textContent || ""));
+      lines.push("");
+      lines.push("💳 " + (document.getElementById("t_net").textContent || "Net Cost") + ": " + (document.getElementById("v_net").textContent.replace("− ", "") || ""));
+      lines.push("💱 " + (document.getElementById("v_netC").textContent.replace("− ", "") || ""));
+    }
+        lines.push("");
+    lines.push("https://taxrefund-jp.github.io");
+
+    var out = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out).catch(function(){});
+    }
+    var btn = document.getElementById("quickCopyBtn");
+    if (btn) {
+      btn.textContent = COPIED_MSG_LANG[l] || COPIED_MSG_LANG.en;
+      btn.style.background = "#16a34a";
+      btn.style.color = "#fff";
+      setTimeout(function(){
+        btn.textContent = COPY_BTN_LANG[l] || COPY_BTN_LANG.en;
+        btn.style.background = "";
+        btn.style.color = "";
+      }, 1400);
+    }
+  };
+
+
+  function syncQuickCopyAndNotice(){
+    var l = (typeof getLang === "function") ? getLang() : "en";
+
+    // 1. 「リストに保存」の横に「ワンタップコピー」ボタンを配置
+    var bar = document.querySelector(".action-bar");
+    var saveBtn = document.getElementById("saveMainBtn");
+    if (bar && saveBtn) {
+      bar.style.gridTemplateColumns = "1.15fr 0.85fr";
+      var cpBtn = document.getElementById("quickCopyBtn");
+      if (!cpBtn) {
+        cpBtn = document.createElement("button");
+        cpBtn.id = "quickCopyBtn";
+        cpBtn.type = "button";
+        cpBtn.className = "act-btn";
+        cpBtn.style.cssText = "background:#0f172a;color:#fde68a;border:1.5px solid #334155";
+        cpBtn.onclick = window.copyCurrentEstimate;
+        bar.appendChild(cpBtn);
+      }
+      var wantCp = (window.calcTopMode === "buyer") ? "📋 复制测算" : (COPY_BTN_LANG[l] || COPY_BTN_LANG.en);
+      if (cpBtn.textContent.indexOf("✅") === -1 && cpBtn.textContent !== wantCp) {
+        cpBtn.textContent = wantCp;
+      }
+    }
+
+    // 2. 注意事項（Important Notice）の英語残りを各国語に翻訳
+    if (NOTICE_TRANS[l]) {
+      var arr = NOTICE_TRANS[l];
+      var n1 = document.getElementById("t_n1"), n2 = document.getElementById("t_n2"), n3 = document.getElementById("t_n3");
+      if (n1 && n1.textContent !== arr[0]) n1.textContent = arr[0];
+      if (n2 && n2.textContent !== arr[1]) n2.textContent = arr[1];
+      if (n3 && n3.textContent !== arr[2]) n3.textContent = arr[2];
+    }
+  }
+
+  setInterval(syncQuickCopyAndNotice, 350);
+  syncQuickCopyAndNotice();
+})();
+</script>
+<!-- ▲ ここまで ▲ -->
+
+
 </body>
 </html>
